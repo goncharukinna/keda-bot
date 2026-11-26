@@ -52,12 +52,12 @@ async function initDatabase() {
         ('Ты на верном пути.'),
         ('Я горжусь тобой.')
       `);
-      console.log('✅ Таблица phrases была пуста, добавлены базовые фразы');
+      console.log('Таблица phrases была пуста, добавлены базовые фразы');
     }
     
-    console.log('✅ База данных подключена, таблицы messages и phrases готовы');
+    console.log('База данных подключена, таблицы messages и phrases готовы');
   } catch (err) {
-    console.error('❌ Ошибка инициализации БД:', err);
+    console.error('Ошибка инициализации БД:', err);
   }
 }
 
@@ -70,7 +70,7 @@ async function getRandomPhraseFromDB() {
     }
     return "Я всегда рядом."; 
   } catch (err) {
-    console.error('❌ Ошибка получения фразы из БД:', err);
+    console.error('Ошибка получения фразы из БД:', err);
     return "Я всегда рядом."; 
   }
 }
@@ -81,12 +81,12 @@ async function connectRabbit() {
     const connection = await amqp.connect(RABBITMQ_URL);
     channel = await connection.createChannel();
     await channel.assertQueue(QUEUE_NAME);
-    console.log('✅ Подключено к RabbitMQ, очередь:', QUEUE_NAME);
+    console.log('Подключено к RabbitMQ, очередь:', QUEUE_NAME);
 
     // Запускаем Consumer (чтение из очереди)
     startConsumer();
   } catch (error) {
-    console.error('❌ Ошибка подключения к RabbitMQ:', error);
+    console.error('Ошибка подключения к RabbitMQ:', error);
     setTimeout(connectRabbit, 5000); // Пытаемся переподключиться через 5 секунд
   }
 }
@@ -96,15 +96,15 @@ async function startConsumer() {
   channel.consume(QUEUE_NAME, async (msg) => {
     if (msg !== null) {
       const data = JSON.parse(msg.content.toString());
-      console.log('📩 Получено сообщение из очереди:', data);
+      console.log('Получено сообщение из очереди:', data);
 
       // 1. Сохраняем сообщение в PostgreSQL
       try {
         const insertQuery = 'INSERT INTO messages(chat_id, message_text) VALUES($1, $2)';
         await pool.query(insertQuery, [data.chatId, data.text]);
-        console.log('💾 Сообщение сохранено в БД');
+        console.log('Сообщение сохранено в БД');
       } catch (dbErr) {
-        console.error('❌ Ошибка сохранения в БД:', dbErr);
+        console.error('Ошибка сохранения в БД:', dbErr);
       }
 
       // 2. Получаем фразу для ответа из БД
@@ -122,7 +122,7 @@ async function startConsumer() {
       // 3. Отправляем ответ в Telegram
       try {
         await bot.telegram.sendMessage(data.chatId, replyText);
-        console.log(`📤 Ответ отправлен в чат ${data.chatId}: ${replyText}`);
+        console.log(`Ответ отправлен в чат ${data.chatId}: ${replyText}`);
       } catch (err) {
         console.error('Ошибка отправки в Telegram:', err);
       }
@@ -142,9 +142,9 @@ bot.on('text', async (ctx) => {
 
   if (channel) {
     channel.sendToQueue(QUEUE_NAME, Buffer.from(JSON.stringify(messageData)));
-    console.log('📨 Сообщение отправлено в очередь:', messageData);
+    console.log('Сообщение отправлено в очередь:', messageData);
   } else {
-    console.log('⚠️ RabbitMQ не подключен, сообщение не отправлено');
+    console.log('RabbitMQ не подключен, сообщение не отправлено');
   }
 });
 
@@ -159,7 +159,7 @@ async function start() {
   });
 
   connectRabbit();
-  console.log('🤖 Support-bot запущен!');
+  console.log('Support-bot запущен!');
 }
 
 start();
