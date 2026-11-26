@@ -16,7 +16,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-                echo "✅ Код склонирован"
+                echo "Код склонирован"
             }
         }
 
@@ -88,10 +88,10 @@ pipeline {
 
     post {
         success {
-            echo "🎉 keda-bot ${BUILD_ID} собран и обновлён в GitOps"
+            echo "keda-bot ${BUILD_ID} собран и обновлён в GitOps"
         }
         failure {
-            echo "❌ Ошибка сборки"
+            echo "Ошибка сборки"
         }
     }
 }
